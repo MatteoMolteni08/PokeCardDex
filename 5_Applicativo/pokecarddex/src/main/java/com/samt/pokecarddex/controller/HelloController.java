@@ -5,6 +5,7 @@ import com.samt.pokecarddex.model.UserCard;
 import com.samt.pokecarddex.repository.CardRepository;
 import com.samt.pokecarddex.repository.UserCardRepository;
 import com.samt.pokecarddex.service.PokemonCardService;
+import com.samt.pokecarddex.service.TcgDexApiService;
 import net.tcgdex.sdk.TCGdex;
 import net.tcgdex.sdk.models.*;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -27,11 +28,12 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import net.tcgdex.sdk.TCGdex;
-import net.tcgdex.sdk.models.SetResume;
-import net.tcgdex.sdk.models.CardResume;
+import com.samt.pokecarddex.model.SetBrief;
+import com.samt.pokecarddex.model.SerieBrief;
+import com.samt.pokecarddex.model.CardBrief;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.client.RestClient;
 
 @Controller
 public class HelloController {
@@ -39,31 +41,17 @@ public class HelloController {
     // Unico punto di contatto del controller è il Service di competenza
     private final PokemonCardService pokemonCardService;
     private final TCGdex tcgdex;
+    private final TcgDexApiService tcgDexApiService;
     private CardRepository cardRepository;
-    private ArrayList<SetResume> setList;
+    private List<SetBrief> setList;
 
-    public HelloController(PokemonCardService pokemonCardService) {
+    public HelloController(PokemonCardService pokemonCardService, TcgDexApiService tcgDexApiService) {
         this.pokemonCardService = pokemonCardService;
         this.tcgdex = new TCGdex("it");
-        this.cardRepository = new CardRepository();
+        this.cardRepository = new CardRepository(tcgDexApiService);
+        this.tcgDexApiService = tcgDexApiService;
 
-        // Li scarica solo la prima volta che un utente apre la pagina
-        if (this.setList == null) {
-            this.setList = new ArrayList<>();
-            try {
-                SetResume[] fetchedSets = tcgdex.fetchSets();
-                if (fetchedSets != null) {
-                    for (SetResume s : fetchedSets) {
-                        if (s != null && s.getId() != null && !s.getFullSet().getSerie().getId().equalsIgnoreCase("tcgp")) {
-                            this.setList.add(s);
-                        }
-                    }
-                }
-            } catch (Exception e) {
-                // Evita il crash se TCGdex non risponde al primo tentativo
-                this.setList = null;
-            }
-        }
+        this.setList = tcgDexApiService.getPostSets("it");
     }
 
     @GetMapping("/")
@@ -115,7 +103,7 @@ public class HelloController {
             return "redirect:/login";
         }
 
-        Page<CardResume> risultati;
+        Page<CardBrief> risultati;
         Pageable pageable = PageRequest.of(page, 24);
 
         risultati = cardRepository.cercaConFiltri(
@@ -143,7 +131,7 @@ public class HelloController {
             Model model) {
 
         Pageable pageable = PageRequest.of(page, 24);
-        Page<CardResume> risultati = cardRepository.cercaConFiltri(nome, espansione, tipoCarta, tipoEnergia,
+        Page<CardBrief> risultati = cardRepository.cercaConFiltri(nome, espansione, tipoCarta, tipoEnergia,
                 tipoAllenatore, pageable);
 
         model.addAttribute("paginaCarte", risultati);

@@ -39,10 +39,11 @@
       <option value="Fairy">Folletto</option>
     </select>
     <select id="filtro-allenatore" name="tipoAllenatore" style="display: none">
-      <option value="Supporter">aiuto</option>
-      <option value="Item">strumento</option>
-      <option value="Pokémon tool">oggetto pokémon</option>
-      <option value="Stadium">stadio</option>
+      <option value="">Tutti i tipi</option>
+      <option value="Supporter">Aiuto</option>
+      <option value="Item">Strumento</option>
+      <option value="Pokémon tool">Oggetto pokémon</option>
+      <option value="Stadium">Stadio</option>
     </select>
 
     <select id="filtro-espansione" name="espansione">
@@ -57,14 +58,24 @@
 
   <div class="cards-wrapper2" id="griglia-carte">
     <th:block th:fragment="bloccoRisultati">
-      <div th:each="carta : ${carte}" class="card-container">
-        <img th:if="${carta.image != null || carta.image != ''}" th:src="${carta.image}+'/high.png'" th:alt="${carta.name}"/>
+      <div th:each="carta : ${carte}"
+           class="card-container">
+
+        <img th:src="${carta.image != null ? carta.image + '/high.webp' : '../images/retro.png'}"
+             th:alt="${carta.name}+' : '+${carta.getId()}"
+             loading="lazy"
+             />
+        <span class="nome-sovrapposto"
+              th:if="${carta.image == null}"
+              th:text="${carta.name}+' : '+${carta.getId()}">
+          Nome Carta
+        </span>
       </div>
-      <div id="box-carica-altre" th:if="${paginaCarte.hasNext()}">
-        <button type="button" th:onclick="'caricaAltre(' + (${paginaCarte.number} + 1) + ')'">
-          Carica altre...
-        </button>
-      </div>
+      <!-- Messaggio se non ci sono risultati (solo alla prima pagina) -->
+      <p th:if="${paginaCarte.isEmpty() and paginaCarte.number == 0}">
+        Nessuna carta trovata.
+      </p>
+
     </th:block>
   </div>
 

@@ -3,10 +3,11 @@ package com.samt.pokecarddex.model;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.Getter;
-import net.tcgdex.sdk.models.CardResume;
+import lombok.NoArgsConstructor;
 
 @Data
 @AllArgsConstructor
+@NoArgsConstructor
 @Getter
 public class CardBrief {
     private String id;
@@ -17,7 +18,7 @@ public class CardBrief {
     // Metodo helper per avere subito l'URL completo dell'immagine
     public String getImageUrl() {
         if (this.image == null || this.image.isBlank()) {
-            return "/img/retro-carta.png"; // Immagine placeholder se mancante
+            return "../images/retro.png"; // Immagine placeholder se mancante
         }
         return this.image + "/high.webp";
     }

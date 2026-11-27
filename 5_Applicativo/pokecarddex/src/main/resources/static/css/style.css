@@ -87,14 +87,21 @@ main {
     flex: 0 1 auto;                 /* Permette alle carte di ridimensionarsi in base all'immagine */
     max-width: 350px;               /* Imposta la larghezza massima per ogni carta (regolabile) */
     transition: transform 0.2s;     /* Prepara l'animazione per l'effetto hover */
+    overflow: hidden;
+    position: relative;
+    aspect-ratio: 5 / 7; /* Mantiene sempre la forma della carta anche se l'immagine manca */
+    min-height: 280px;       /* Sicurezza extra per evitare che si schiacci */
+    background: transparent;
+    border-radius: 16px;            /* Arrotonda leggermente gli angoli della carta Pokémon */
+    box-shadow: 0 4px 8px rgba(0,0,0,0.5); /* Aggiunge un'ombra per far risaltare la carta dallo sfondo */
 }
 
 /* 3. Gestione responsive e dimensioni delle immagini delle carte */
 .card-container img {
     width: 100%;                    /* L'immagine occupa tutto lo spazio del suo contenitore */
-    height: auto;                   /* Mantiene le proporzioni verticali corrette della carta */
-    border-radius: 16px;            /* Arrotonda leggermente gli angoli della carta Pokémon */
-    box-shadow: 0 4px 8px rgba(0,0,0,0.5); /* Aggiunge un'ombra per far risaltare la carta dallo sfondo */
+    height: 100%;                   /* Mantiene le proporzioni verticali corrette della carta */
+    object-fit: cover;
+    display: block;
 }
 
 /* 4. Effetto visivo quando passi il mouse sopra la carta (Opzionale ma consigliato!) */
@@ -102,10 +109,27 @@ main {
     transform: translateY(-5px);   /* Solleva leggermente la carta */
     transform: scale(1.10);
 }
+/* Etichetta con il nome nascosta di default */
+.nome-sovrapposto {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 85%;
+    padding: 8px 10px;
+    background-color: rgba(0, 0, 0, 0.78);
+    color: #ffffff;
+    font-weight: bold;
+    font-size: 0.95rem;
+    text-align: center;
+    border-radius: 6px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+    pointer-events: none;
+}
 
 .filtri {
     background-color: #00bcd4;
-    width: 98%;
+    width: 97%;
     padding: 10px;
     margin: 10px;
     border-radius: 16px;
