@@ -1,0 +1,291 @@
+@startuml pokecarddex
+skinparam ClassAttributeIconSize 0
+top to bottom direction
+
+package com.samt.pokecarddex {
+    package model as model{
+        class User{
+            -id: long
+            -email: string
+            -nome: string
+            -password: string
+            +User(id: long, email: string, \nnome: string, password: string)
+            +getAuthorities(): \ncollection<?extends GrantedAuthority>
+            +getUsername(): string
+            +getPassword(): string
+            +isAccountNonExpired(): boolean
+            +isAccountNonLocked(): boolean
+            +isCredentialsNonExpired(): boolean
+            +isEnabled(): boolean
+        }
+
+        class UserCard{
+            -userId: long
+            -cardId: string
+            -quantity: int
+        }
+
+        class UserCardId{
+            -userId: long
+            -cardId: string
+            +UserCardId()
+            +UserCardId(userId: long, cardId: string)
+            +equals(o: Object): boolena
+            +hashCOde(): int
+            +getUserId(): long
+            +getCardId(): string
+            +setUserId(long)
+            +setCardId(string)
+        }
+
+        class Card {
+            - id : String
+            - localId : String
+            - name : String
+            - image : String
+            - category : String
+            - illustrator : String
+            - rarity : String
+            - regulationMark : String
+            - set : SetBrief
+            - variants : Variants
+            - hp : Integer
+            - types : List<String>
+            - evolveFrom : String
+            - stage : String
+            - description : String
+            - retreat : Integer
+            - abilities : List<Ability>
+            - attacks : List<Attack>
+            - weaknesses : List<Weakness>
+            - effect : String
+            - trainerType : String
+            - energyType : String
+            --
+            + Card()
+            + Card(...)
+            + getImageUrl() : String
+            + <<getter/setter Lombok>>
+        }
+
+        class Variants <<static>> {
+            - normal : boolean
+            - reverse : boolean
+            - holo : boolean
+            - firstEdition : boolean
+            --
+            + isNormal() : boolean
+            + isReverse() : boolean
+            + isHolo() : boolean
+            + isFirstEdition() : boolean
+        }
+
+        class Attack <<static>> {
+            - cost : List<String>
+            - name : String
+            - effect : String
+            - damage : String
+            --
+            + getCost() : List<String>
+            + getName() : String
+            + getEffect() : String
+            + getDamage() : String
+        }
+
+        class Ability <<static>> {
+            - type : String
+            - name : String
+            - effect : String
+            --
+            + getType() : String
+            + getName() : String
+            + getEffect() : String
+        }
+
+        class Weakness <<static>> {
+            - type : String
+            - value : String
+            --
+            + getType() : String
+            + getValue() : String
+        }
+
+        class CardBrief{
+            - id : string
+            - localId : string
+            - name : string
+            - image : string
+            + CardBrief()
+            + CardBrief(...)
+            + getId() : string
+            + getLocalId() : string
+            + getName() : string
+            + getImage() : string
+            + getImageUrl() : string
+        }
+
+        class SetBrief {
+            - id : string
+            - name : string
+            - logo : string
+            - symbol : string
+            - cardCount: CardCount
+            + SetBrief()
+            + SetBrief(id: string, name: string)
+            + getId() : string
+            + getName() : string
+            + getLogo() : string
+            + getSymbol() : string
+            + getCardCount(): CardCount
+        }
+
+        class SerieBrief {
+            - id : string
+            - name : string
+            + SerieBrief()
+            +SerieBrief(id: string, name: string)
+            +getId() : string
+            +getName() : string
+        }
+
+        class CardCount{
+            -total : long
+            - official : long
+        }
+
+        ' Relazioni di annidamento e composizione
+        Card +-- Variants
+        Card +-- Attack
+        Card +-- Ability
+        Card +-- Weakness
+
+        Card "1" *-- "0..1" Variants : variants
+        Card "1" *-- "0..*" Attack : attacks
+        Card "1" *-- "0..*" Ability : abilities
+        Card "1" *-- "0..*" Weakness : weaknesses
+        Card "1" --> "1" SetBrief : set
+        SetBrief --> CardCount : cardCount
+        CardBrief -[hidden]right-> SetBrief
+        SetBrief -[hidden]right-> SerieBrief
+    }
+    package configuration as Config {
+        class HttpClientConfig{
+            + tcgDexClient() : RestClient
+        }
+        class SecurityConfig{
+            + passwordEncoder() : PasswordEncoder
+            + authenticationManager(\nauthenticationConfiguration :\n AuthenticationConfiguration\n) : AuthenticationManager
+            + securityFilterChain(http: HttpSecurity) : \nSecurityFilterChain
+        }
+
+        SecurityConfig -[hidden]down-> HttpClientConfig
+    }
+    package controller as Controller{
+        class AuthController{
+            - userRepository : UserRepository
+            - passwordEncoder : PasswordEncoder
+            + AuthController(userRepository : UserRepository)
+            + signupPage() : string
+            + registerUser(nome: string, \nemail: string, password: string): string
+        }
+        class HelloController{
+            - pokemonCardService : \n    PokemonCardService <<final>>
+            - tcgdex : TCGdex <<final>>
+            - tcgDexApiService : TcgDexApiService <<final>>
+            - cardRepository : CardRepository
+            - setList : List<SetBrief>
+            + HelloController(\n    pokemonCardService: PokemonCardService, \n    tcgDexApiService: TcgDexApiService\n)
+            + index(\n    model : Model, \n    authentication: Authentication\n) : string
+            + cardList(\n    model : Model, \n    authentication: Authentication\n) : string
+            + add(\n    model : Model, \n    authentication: Authentication, \n    nome: string, espansione : string, \n    tipoCarta : string, tipoEnergia : string, \n    tipoAllenatore : string, page : int)\n : string
+            + cercaParziale(model : Model, nome: string, \nespansione : string, tipoCarta : string, \ntipoEnergia : string, tipoAllenatore : string, \npage : int) : string
+            + login() : string
+        }
+    }
+    package dto as dto{
+        class RegistrationRequest {
+            - email : string
+            - username : string
+            - password : string
+            + getEmail() : string
+            + getUsername() : string
+            + getPassword() : string
+            + setEmail(email: string)
+            + setUsername(username: string)
+            + setPassword(password: string)
+        }
+    }
+    package repository as repo{
+        interface UserRepository{
+            + findByNomeOrEmail(String nome,\n String email) : Optical<User>
+            + existsByEmail(email: string) : boolean
+            + existsByNome(nome: string) : boolean
+        }
+        interface UserCardRepository{
+            + findTop5ByUserId(\nuserId: long\n): List<UserCard>
+            + findCardByUserId(\nuserId: long\n): List<UserCard>
+        }
+        class CardRepository{
+            - cards: List<CardBrief>
+            - series : List<SerieBrief>
+            - sets : List<SetBrief>
+            + CardRepository(\n tcgDexApiService :\n TcgDexApiService\n)
+            + cercaConFiltri(\n    nome: string, \n    espansione : string,\n    tipoCarta : string,\n    tipoEnergia : string,\n    tipoAllenatore : string,\n    pageable: Pageable\n) : PageImpl<CardBrief>
+        }
+
+    }
+    package service{
+        class PokemonCardService{
+            - log : Logger {static} <<final>>
+            - tcgdex : TCGdex <<final>>
+            - userCardRepository : \n    UserCardRepository <<final>>
+            + PokemonCardService(\n    userCardRepository : \n    UserCardRepository\n)
+            + getCardById(\n    cardId : string\n) : net.tcgdex.sdk.model.Card
+            + getLastFiveCardsForUser(\n    userId : long\n): List<Map<string, string>>
+            + getCardsForUser(\n    userId : long\n): List<Map<string, string>>
+        }
+        class TcgDexApiService {
+            - restClient: \n    RestClient <<final>>
+            - objectMapper :\n    ObjectMapper <<final>>
+            + TcgDexApiService(\n   restClient : RestClient,\n   objectMapper: ObjectMapper\n)
+            + getPostSets(\n    language : string\n) : List<SetBrief>
+            + getPostSeries(\n    language : string\n) : List<SerieBrief>
+            + getPostCards(\n    language : string\n) : List<CardBrief>
+            + getPostCardsBySet(\n    language : string,\n    id : string\n) : List<CardBrief>
+            + getPostCardsByName(\n    language : string,\n    name : string\n) : List<CardBrief>
+            + getDettaglioCard(\n    language : string,\n    id : string\n) : Card
+        }
+        class UserService {
+            - userRepository: UserRepository
+            - passwordEncoder: \n    BCryptPasswordEncoder <<final>>
+            + registerNewUser(\n    request : RegistrationRequest\n) : User
+            + loadUserByUsername(\n    loginInput : string\n) : UserDetails
+        }
+    }
+}
+
+CardRepository --> CardBrief
+CardRepository --> SetBrief
+CardRepository --> SerieBrief
+CardRepository --> TcgDexApiService
+HelloController --> CardRepository
+HelloController -->PokemonCardService
+HelloController --> TcgDexApiService
+AuthController --> UserRepository
+PokemonCardService --> UserCardRepository
+UserService --> UserRepository
+TcgDexApiService ..> CardBrief
+TcgDexApiService ..> SetBrief
+TcgDexApiService ..> SerieBrief
+TcgDexApiService ..> Card
+
+Config -[hidden]left-> dto
+dto -[hidden]right-> Controller
+repo -[hidden]down-> model
+
+' Riduce lo spazio orizzontale tra gli elementi (default ~50)
+skinparam nodesep 20
+
+' Riduce lo spazio verticale tra i livelli (default ~50)
+skinparam ranksep 20
+@enduml

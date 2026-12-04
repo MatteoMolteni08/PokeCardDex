@@ -49,19 +49,13 @@ WHERE users.id = card.user_id;
 INSERT INTO card (user_id, card_id, quantity) VALUES
 (3, "me05-031", 1),
 (3, "me05-048", 1),
-(3, "me03-044", 3);
-
-INSERT INTO card (user_id, card_id, quantity) VALUES
+(3, "me03-044", 3),
 (3, "me02.5-251", 1),
 (3, "sv02-271", 1),
-(3, "me02.5-154", 2);
-
-INSERT INTO card (user_id, card_id, quantity) VALUES
+(3, "me02.5-154", 2),
 (3, "sv08.5-071", 4),
 (3, "sv08.5-072", 4),
-(3, "sv08.5-173", 2);
-
-INSERT INTO card (user_id, card_id, quantity) VALUES
+(3, "sv08.5-173", 2),
 (3, "me06-068", 1),
 (3, "me06-069", 1),
 (3, "me06-084", 3),
@@ -71,6 +65,22 @@ INSERT INTO card (user_id, card_id, quantity) VALUES
 (2, "me06-135", 3),
 (3, "me06-138", 2),
 (4, "me06-140", 3),
-(2, "me06-139", 1);
+(2, "me06-139", 1),
+(3, "me06-105", 1),
+(3, "me06-012", 2),
+(3, "me06-014", 2),
+(3, "me06-094", 1),
+(3, "me06-095", 1),
+(3, "me06-013", 3),
+(3, "me06-100", 2),
+(3, "me06-078", 7),
+(3, "me06-053", 1),
+(3, "me06-026", 1);
 
-
+INSERT INTO card (user_id, card_id, quantity) VALUES
+(3, "me06-045", 8),
+(3, "me06-046", 1),
+(3, "me06-047", 1),
+(3, "me06-073", 6),
+(3, "me06-074", 4),
+(3, "me06-075", 4);
