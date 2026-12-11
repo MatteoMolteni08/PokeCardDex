@@ -51,6 +51,5 @@ public class UserService implements org.springframework.security.core.userdetail
         return userRepository.findByNomeOrEmail(loginInput, loginInput)
                 .orElseThrow(() -> new UsernameNotFoundException("Utente non trovato"));
     }
-
 }
 
