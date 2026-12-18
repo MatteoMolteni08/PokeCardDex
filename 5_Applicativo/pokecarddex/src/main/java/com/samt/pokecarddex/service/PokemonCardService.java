@@ -40,26 +40,6 @@ public class PokemonCardService {
         }
     }
 
-    /**
-     * NUOVA FUNZIONE DI BUSINESS: Recupera i dati dal DB e restituisce le carte mappate.
-     * Isola completamente il controller dalle logiche di persistenza e cicli di rete.
-     */
-    /*public List<net.tcgdex.sdk.models.Card> getLastFiveCardsForUser(Long userId) {
-        // 1. Recupera i record grezzi da MySQL
-        List<UserCard> userCards = userCardRepository.findTop5ByUserIdOrderByIdDesc(userId);
-
-        List<net.tcgdex.sdk.models.Card> fullCardsList = new ArrayList<>();
-
-        // 2. Compila la lista richiamando il metodo interno (che beneficia automaticamente della cache)
-        for (UserCard uc : userCards) {
-            net.tcgdex.sdk.models.Card card = this.getCardById(uc.getCardId());
-            if (card != null) {
-                fullCardsList.add(card);
-            }
-        }
-
-        return fullCardsList;
-    }*/
     public List<Map<String, String>> getLastFiveCardsForUser(Long userId) {
         List<UserCard> userCards = userCardRepository.findTop5ByUserId(userId);
         List<Map<String, String>> safeCards = new ArrayList<>();
